@@ -1,0 +1,7 @@
+<fitContributions>
+    <fitField id="0" displayInChart="true" sortOrder="0" precision="1"
+        chartTitle="@Strings.chartTitle" dataLabel="@Strings.pizzaLabel"
+        unitLabel="@Strings.unitLabel" fillColor="#FF8C00" />
+    <fitField id="1" displayInActivitySummary="true" sortOrder="1" precision="1"
+        dataLabel="@Strings.totalLabel" unitLabel="@Strings.unitLabel" />
+</fitContributions>

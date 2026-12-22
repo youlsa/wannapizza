@@ -1,5 +1,7 @@
 <strings>
     <string id="AppName">wannapizza</string>
-
-    <string id="label">My Value</string>
+    <string id="chartTitle">Guilt-free Pizzas</string>
+    <string id="pizzaLabel">Pizzas</string>
+    <string id="totalLabel">Guilt-free Pizzas</string>
+    <string id="unitLabel">slices</string>
 </strings>
