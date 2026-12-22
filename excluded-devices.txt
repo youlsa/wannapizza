@@ -1,0 +1,15 @@
+# Devices left out of manifest.xml by `./build.sh products`.
+# These crash with "Out Of Memory Error" at startup in the Connect IQ simulator
+# (SDK 9.3.1, full-screen data field), tested 2026-12-22.
+d2air
+d2bravo_titanium
+enduro
+fenix6
+fenix6s
+fr630
+fr920xt
+venu
+venud
+venusq
+venusqm
+vivoactive

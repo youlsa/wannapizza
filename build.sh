@@ -4,7 +4,8 @@
 # Usage:
 #   ./build.sh                 # build for default device (fenix5) -> bin/wannapizza.prg
 #   ./build.sh <device>        # build for given device, e.g. ./build.sh edge530
-#   ./build.sh products        # set manifest products = all downloaded devices that support datafields
+#   ./build.sh products        # set manifest products = all downloaded devices that support datafields,
+#                              #   minus the ones listed in excluded-devices.txt
 #   ./build.sh all             # build every product in manifest.xml -> bin/<device>/wannapizza.prg
 #   ./build.sh export          # build the store package -> bin/wannapizza.iq
 #   ./build.sh run [device]    # build, then run in the simulator
@@ -38,22 +39,31 @@ case "$cmd" in
     products)
         # Rewrite <iq:products> in manifest.xml with every downloaded device
         # whose compiler.json lists the "datafield" app type.
-        python3 -I - "$CIQ_HOME/Devices" manifest.xml <<'PY'
+        python3 -I - "$CIQ_HOME/Devices" manifest.xml excluded-devices.txt <<'PY'
 import json, os, re, sys
-devdir, manifest = sys.argv[1], sys.argv[2]
+devdir, manifest, exfile = sys.argv[1], sys.argv[2], sys.argv[3]
+excluded = set()
+if os.path.isfile(exfile):
+    for line in open(exfile):
+        line = line.split("#", 1)[0].strip()
+        if line:
+            excluded.add(line)
 ids = []
+skipped = []
 for d in sorted(os.listdir(devdir)):
     f = os.path.join(devdir, d, "compiler.json")
     if not os.path.isfile(f):
         continue
     c = json.load(open(f))
     if any(a.get("type") == "datafield" for a in c.get("appTypes", [])):
-        ids.append(c.get("deviceId", d))
+        dev = c.get("deviceId", d)
+        (skipped if dev in excluded else ids).append(dev)
 s = open(manifest).read()
 block = "<iq:products>\n" + "".join(f'            <iq:product id="{i}"/>\n' for i in ids) + "        </iq:products>"
 s = re.sub(r"<iq:products>.*?</iq:products>", block, s, flags=re.S)
 open(manifest, "w").write(s)
-print(f"{len(ids)} datafield-capable devices written to {manifest}")
+print(f"{len(ids)} datafield-capable devices written to {manifest}"
+      + (f" ({len(skipped)} excluded by {exfile}: {' '.join(skipped)})" if skipped else ""))
 PY
         ;;
     all)
