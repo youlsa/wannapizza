@@ -86,3 +86,7 @@ resources/
 store-screenshots/           Connect IQ Store preview images
 ```
 
+
+## License
+
+[MIT](LICENSE)
