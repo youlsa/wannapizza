@@ -131,8 +131,7 @@ class wannapizzaView extends WatchUi.DataField {
             valueView.locY = valueView.locY + 7;
         }
 
-        View.findDrawableById("label").setText(Rez.Strings.label);
-        return true;
+        (View.findDrawableById("label") as WatchUi.Text).setText(Rez.Strings.label);
     }
 
     // The given info object contains all the current workout information.
