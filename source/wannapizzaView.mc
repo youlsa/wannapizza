@@ -7,6 +7,43 @@ using Toybox.System;
 
 const CALORIES_PER_SLICE = 288.0;
 
+// Slice bitmaps come in these heights (resources/drawables/slice<h>.png and ghost<h>.png).
+// Width is about 1.5 x height; the tip is at the bottom left, the crust on the right.
+const SLICE_HEIGHTS = [18, 24, 32, 42, 54, 70, 90, 116];
+const SLICE_ASPECT = 1.5;
+
+function sliceResource(i, ghost) {
+    if (ghost) {
+        return [Rez.Drawables.ghost18, Rez.Drawables.ghost24, Rez.Drawables.ghost32, Rez.Drawables.ghost42,
+                Rez.Drawables.ghost54, Rez.Drawables.ghost70, Rez.Drawables.ghost90, Rez.Drawables.ghost116][i];
+    }
+    return [Rez.Drawables.slice18, Rez.Drawables.slice24, Rez.Drawables.slice32, Rez.Drawables.slice42,
+            Rez.Drawables.slice54, Rez.Drawables.slice70, Rez.Drawables.slice90, Rez.Drawables.slice116][i];
+}
+
+// Draws a slice at (x, y). frac (0..1) is how much of it is earned: the earned part is drawn
+// in colour from the tip towards the crust, the rest as a grey ghost.
+function drawSlice(dc, x, y, frac, color, ghost) {
+    if (frac >= 1.0) {
+        dc.drawBitmap(x, y, color);
+        return;
+    }
+    if (!(dc has :setClip)) {
+        // Old devices cannot clip: show the slice in colour once it is at least half earned.
+        dc.drawBitmap(x, y, frac >= 0.5 ? color : ghost);
+        return;
+    }
+    dc.drawBitmap(x, y, ghost);
+    if (frac <= 0.0) {
+        return;
+    }
+    // The slice is roughly a triangle with its tip on the left, so area grows with width squared.
+    var w = color.getWidth() * Math.sqrt(frac);
+    dc.setClip(x, y, w.toNumber() + 1, color.getHeight());
+    dc.drawBitmap(x, y, color);
+    dc.clearClip();
+}
+
 class wannapizzaView extends WatchUi.DataField {
 
     hidden var mPizzas = 0.0;
@@ -14,8 +51,12 @@ class wannapizzaView extends WatchUi.DataField {
     hidden var mRecordField;           // per-second chart in Garmin Connect
     hidden var mSessionField;          // total in the activity summary
     hidden var mFg;
-    hidden var mGhost;
-    hidden var mGhostLine;
+
+    // Loaded bitmaps and which size they are (-1: none).
+    hidden var mColor = null;
+    hidden var mGhost = null;
+    hidden var mLoaded = -1;
+    hidden var mMaxIdx = 0;
 
     // Field geometry. mOx/mOy is where the field is drawn in the dc (always 0 on a device);
     // mFx/mFy is where it sits on the screen, inferred from the obscurity flags, so slices can
@@ -30,6 +71,11 @@ class wannapizzaView extends WatchUi.DataField {
     hidden var mScx = 0;
     hidden var mScy = 0;
     hidden var mR2 = 0;
+    // Centre and size of the visible part of the field (field coordinates).
+    hidden var mCx = 0.0;
+    hidden var mCy = 0.0;
+    hidden var mVw = 0.0;
+    hidden var mVh = 0.0;
 
     hidden const TEXT_FONTS = [Graphics.FONT_LARGE, Graphics.FONT_MEDIUM, Graphics.FONT_SMALL,
                                Graphics.FONT_TINY, Graphics.FONT_XTINY];
@@ -42,6 +88,25 @@ class wannapizzaView extends WatchUi.DataField {
             {:mesgType => FitContributor.MESG_TYPE_SESSION, :units => "slices"});
         mRecordField.setData(0.0);
         mSessionField.setData(0.0);
+        mMaxIdx = maxSizeForMemory();
+    }
+
+    // On devices that keep bitmaps in the app heap (before CIQ 4), large slices do not fit in
+    // a small data field's memory: pick the largest size whose two bitmaps (colour + ghost) use
+    // at most 60% of the free memory. Measured in the simulator: 0.55-1.05 bytes per pixel.
+    hidden function maxSizeForMemory() {
+        var last = SLICE_HEIGHTS.size() - 1;
+        if (Graphics has :createBufferedBitmap) {
+            return last;
+        }
+        var free = System.getSystemStats().freeMemory;
+        for (var i = last; i > 0; i--) {
+            var h = SLICE_HEIGHTS[i];
+            if (h * h * SLICE_ASPECT * 2 * 1.1 < free * 0.6) {
+                return i;
+            }
+        }
+        return 0;
     }
 
     function compute(info) {
@@ -64,7 +129,7 @@ class wannapizzaView extends WatchUi.DataField {
     // A new whole slice was earned: pop up an alert (where supported) and beep/buzz.
     hidden function celebrate(whole) {
         if (WatchUi.DataField has :showAlert) {
-            showAlert(new PizzaAlert(whole));
+            showAlert(new PizzaAlert(whole, mColor));
         }
         if (Toybox has :Attention) {
             if (Attention has :playTone) {
@@ -91,8 +156,41 @@ class wannapizzaView extends WatchUi.DataField {
         mFy = ((flags & OBSCURE_TOP) != 0) ? 0 : (((flags & OBSCURE_BOTTOM) != 0) ? sh - h : (sh - h) / 2);
         mScx = sw / 2.0;
         mScy = sh / 2.0;
-        var r = sw / 2.0 * 0.96;
+        var r = sw / 2.0 * 0.97;
         mR2 = r * r;
+
+        mCx = w / 2.0;
+        mCy = h / 2.0;
+        mVw = w.toFloat();
+        mVh = h.toFloat();
+        if (mRound) {
+            // Visible rows along the field's centre column, then visible columns along the
+            // centre of those rows: content is centred there instead of in the field.
+            var half = chord(mFx + mCx - mScx);
+            var top = max(0, mScy - half - mFy);
+            var bottom = min(h, mScy + half - mFy);
+            mCy = (top + bottom) / 2.0;
+            mVh = bottom - top;
+            half = chord(mFy + mCy - mScy);
+            var left = max(0, mScx - half - mFx);
+            var right = min(w, mScx + half - mFx);
+            mCx = (left + right) / 2.0;
+            mVw = right - left;
+        }
+    }
+
+    // Half the length of the screen circle's chord at distance d from its centre.
+    hidden function chord(d) {
+        var q = mR2 - d * d;
+        return q > 0 ? Math.sqrt(q) : 0.0;
+    }
+
+    hidden function max(a, b) {
+        return a > b ? a : b;
+    }
+
+    hidden function min(a, b) {
+        return a < b ? a : b;
     }
 
     function onUpdate(dc) {
@@ -104,15 +202,9 @@ class wannapizzaView extends WatchUi.DataField {
 
     hidden function drawField(dc) {
         var bg = getBackgroundColor();
-        var dark = (bg == Graphics.COLOR_BLACK);
-        mFg = dark ? Graphics.COLOR_WHITE : Graphics.COLOR_BLACK;
-        mGhost = dark ? 0x3A3A3A : 0xDDDDDD;
-        mGhostLine = dark ? 0x6A6A6A : 0xAAAAAA;
+        mFg = (bg == Graphics.COLOR_BLACK) ? Graphics.COLOR_WHITE : Graphics.COLOR_BLACK;
         dc.setColor(bg, bg);
         dc.fillRectangle(mOx, mOy, mW, mH);
-        if (dc has :setAntiAlias) {
-            dc.setAntiAlias(true);
-        }
 
         var n = mPizzas;
         if (n <= 0.01) {
@@ -121,6 +213,17 @@ class wannapizzaView extends WatchUi.DataField {
             drawRow(dc, n);
         } else {
             drawSliceAndText(dc, 1.0, "x " + n.format("%.1f"));
+        }
+    }
+
+    // Make the bitmaps of size index i the loaded ones.
+    hidden function load(i) {
+        if (i != mLoaded) {
+            mColor = null;
+            mGhost = null;
+            mColor = WatchUi.loadResource(sliceResource(i, false));
+            mGhost = WatchUi.loadResource(sliceResource(i, true));
+            mLoaded = i;
         }
     }
 
@@ -134,43 +237,40 @@ class wannapizzaView extends WatchUi.DataField {
         return dx * dx + dy * dy <= mR2;
     }
 
-    // Slice of height sh starting at x0; the content ends at x1 with either another slice
-    // or (textH > 0) a line of text.
-    hidden function fits(x0, x1, sh, textH) {
-        var y = (mH - sh) / 2;
-        var sw = sh * PizzaArt.ASPECT;
-        if (!(visible(x0, y + 0.22 * sh) && visible(x0, y + 0.32 * sh)
-                && visible(x0 + sw / 2, y) && visible(x0 + sw / 2, y + sh))) {
-            return false;
-        }
-        if (textH > 0) {
-            return visible(x1, mH / 2 - textH * 0.35) && visible(x1, mH / 2 + textH * 0.35);
-        }
-        return visible(x1, y + 0.22 * sh) && visible(x1, y + 0.32 * sh)
-            && visible(x1 - sw / 2, y) && visible(x1 - sw / 2, y + sh);
+    // Does a slice of height h at x (vertically centred) stay on screen?
+    hidden function sliceVisible(x, h) {
+        var w = h * SLICE_ASPECT;
+        var y = mCy - h / 2.0;
+        return visible(x + 0.03 * w, y + 0.95 * h)       // tip
+            && visible(x + 0.85 * w, y + 0.02 * h)       // top of the crust
+            && visible(x + w, y + 0.88 * h)              // bottom of the crust
+            && visible(x + 0.5 * w, y + h);
     }
 
     // Up to three slices side by side; the last one fills up as calories are burned.
     hidden function drawRow(dc, n) {
         var k = Math.ceil(n).toNumber();
-        var gap = 0.12;
-        var units = PizzaArt.ASPECT * k + gap * (k - 1);
-        var sh = mW * 0.94 / units;
-        if (sh > mH * 0.72) {
-            sh = mH * 0.72;
+        if (k < 1) {
+            k = 1;
         }
-        for (var i = 0; i < 15 && !fits((mW - sh * units) / 2, (mW + sh * units) / 2, sh, 0); i++) {
-            sh *= 0.9;
-        }
-        var x = mOx + (mW - sh * units) / 2;
-        var y = mOy + (mH - sh) / 2;
-        for (var i = 0; i < k; i++) {
-            var frac = n - i;
-            if (frac > 1.0) {
-                frac = 1.0;
+        var i = mMaxIdx;
+        for (; i > 0; i--) {
+            var h = SLICE_HEIGHTS[i];
+            var w = h * SLICE_ASPECT;
+            var x0 = mCx - w * k / 2.0;
+            if (w * k <= mVw * 0.96 && h <= mVh * 0.85
+                    && sliceVisible(x0, h) && sliceVisible(x0 + w * (k - 1), h)) {
+                break;
             }
-            PizzaArt.drawSlice(dc, x, y, sh, frac, mGhost, mGhostLine);
-            x += sh * (PizzaArt.ASPECT + gap);
+        }
+        load(i);
+        var sw = mColor.getWidth();
+        var x = mOx + (mCx - sw * k / 2.0).toNumber();
+        var y = mOy + (mCy - mColor.getHeight() / 2.0).toNumber();
+        for (var j = 0; j < k; j++) {
+            var frac = n - j;
+            drawSlice(dc, x, y, frac > 1.0 ? 1.0 : frac, mColor, mGhost);
+            x += sw;
         }
     }
 
@@ -179,37 +279,46 @@ class wannapizzaView extends WatchUi.DataField {
         var font = TEXT_FONTS[TEXT_FONTS.size() - 1];
         var tw = 0;
         var th = 0;
-        var sh = 0;
-        var ok = false;
-        for (var f = 0; f < TEXT_FONTS.size() && !ok; f++) {
+        var idx = -1;
+        // Two-line text is tall, so let the slice be smaller next to it.
+        var minRatio = (text.find("\n") != null) ? 0.45 : 0.7;
+        for (var f = 0; f < TEXT_FONTS.size() && idx < 0; f++) {
             font = TEXT_FONTS[f];
             var dims = dc.getTextDimensions(text, font);
             tw = dims[0];
             th = dims[1];
-            sh = (mW * 0.94 - tw) / (PizzaArt.ASPECT + 0.15);
-            if (sh > mH * 0.72) {
-                sh = mH * 0.72;
-            }
-            for (var i = 0; i < 15 && sh >= th * 0.8; i++) {
-                var total = sh * (PizzaArt.ASPECT + 0.15) + tw;
-                if (fits((mW - total) / 2, (mW + total) / 2, sh, th)) {
-                    ok = true;
+            for (var i = mMaxIdx; i >= 0; i--) {
+                var h = SLICE_HEIGHTS[i];
+                if (h < th * minRatio) {
                     break;
                 }
-                sh *= 0.9;
+                var w = h * SLICE_ASPECT;
+                var total = w + h * 0.1 + tw;
+                var x0 = mCx - total / 2.0;
+                if (total <= mVw * 0.96 && h <= mVh * 0.85 && th <= mVh && sliceVisible(x0, h)
+                        && visible(x0 + total, mCy - th * 0.4) && visible(x0 + total, mCy + th * 0.4)) {
+                    idx = i;
+                    break;
+                }
             }
         }
         dc.setColor(mFg, Graphics.COLOR_TRANSPARENT);
-        if (!ok || sh < 12) {
-            dc.drawText(mOx + mW / 2, mOy + mH / 2, font, text, Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
+        if (idx < 0) {
+            if (frac <= 0.0 && (th > mVh || tw > mVw * 0.96)) {
+                // "Pizza? Go!Go!" does not fit: show an empty slice instead.
+                drawRow(dc, 0.0);
+                return;
+            }
+            dc.drawText(mOx + mCx, mOy + mCy, font, text, Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
             return;
         }
-        var sw = PizzaArt.sliceWidth(sh);
-        var gap = sh * 0.15;
-        var x = mOx + (mW - (sw + gap + tw)) / 2;
-        PizzaArt.drawSlice(dc, x, mOy + (mH - sh) / 2, sh, frac, mGhost, mGhostLine);
+        load(idx);
+        var sw = mColor.getWidth();
+        var gap = mColor.getHeight() / 10;
+        var x = mOx + (mCx - (sw + gap + tw) / 2.0).toNumber();
+        drawSlice(dc, x, mOy + (mCy - mColor.getHeight() / 2.0).toNumber(), frac, mColor, mGhost);
         dc.setColor(mFg, Graphics.COLOR_TRANSPARENT);
-        dc.drawText(x + sw + gap + tw / 2, mOy + mH / 2, font, text, Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
+        dc.drawText(x + sw + gap + tw / 2, mOy + mCy, font, text, Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
     }
 }
 
@@ -217,22 +326,22 @@ class wannapizzaView extends WatchUi.DataField {
 class PizzaAlert extends WatchUi.DataFieldAlert {
 
     hidden var mCount;
+    hidden var mSlice;   // the data field's loaded slice bitmap (no extra memory), or null
 
-    function initialize(count) {
+    function initialize(count, slice) {
         DataFieldAlert.initialize();
         mCount = count;
+        mSlice = slice;
     }
 
     function onUpdate(dc) {
         dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_BLACK);
         dc.clear();
-        if (dc has :setAntiAlias) {
-            dc.setAntiAlias(true);
-        }
         var w = dc.getWidth();
         var h = dc.getHeight();
-        var sh = h * 0.40;
-        PizzaArt.drawSlice(dc, (w - PizzaArt.sliceWidth(sh)) / 2, h * 0.12, sh, 1.0, 0, 0);
+        if (mSlice != null) {
+            dc.drawBitmap((w - mSlice.getWidth()) / 2, h * 0.52 - mSlice.getHeight(), mSlice);
+        }
         dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
         dc.drawText(w / 2, h * 0.64, Graphics.FONT_MEDIUM, "+1 Slice!", Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
         dc.drawText(w / 2, h * 0.78, Graphics.FONT_SMALL, mCount + " earned", Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);

@@ -1,0 +1,19 @@
+<!-- Connect IQ 1.x devices draw bitmaps without transparency: these copies are flattened onto white. -->
+<drawables>
+    <bitmap id="ghost18" filename="ghost18.png" />
+    <bitmap id="ghost24" filename="ghost24.png" />
+    <bitmap id="ghost32" filename="ghost32.png" />
+    <bitmap id="ghost42" filename="ghost42.png" />
+    <bitmap id="ghost54" filename="ghost54.png" />
+    <bitmap id="ghost70" filename="ghost70.png" />
+    <bitmap id="ghost90" filename="ghost90.png" />
+    <bitmap id="ghost116" filename="ghost116.png" />
+    <bitmap id="slice18" filename="slice18.png" />
+    <bitmap id="slice24" filename="slice24.png" />
+    <bitmap id="slice32" filename="slice32.png" />
+    <bitmap id="slice42" filename="slice42.png" />
+    <bitmap id="slice54" filename="slice54.png" />
+    <bitmap id="slice70" filename="slice70.png" />
+    <bitmap id="slice90" filename="slice90.png" />
+    <bitmap id="slice116" filename="slice116.png" />
+</drawables>

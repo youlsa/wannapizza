@@ -11,18 +11,16 @@ Available on the Connect IQ Store:
 
 ## Features
 
-- Shows up to three slices side by side, with the current slice filling up as you burn
-  calories. Past three slices it shows one slice and a count (for example, `x 3.8`).
-- Records "Guilt-free Pizzas" to the activity FIT file, so you can see it in Garmin Connect.
-- Supports 166 devices: watches and Edge bike computers.
-
-### In development (next version)
-
-- Vector-drawn pizza art that scales cleanly to any field size and uses less memory
-- Layout that fits the field and keeps slices inside round bezels
-- Dark mode that follows the data field's background colour
-- A "+1 Slice!" alert with a tone or vibration for each whole slice earned (CIQ 3.2+)
-- A "Total Pizzas" value in the Garmin Connect activity summary
+- Shows up to three slices side by side. The current slice fills up in colour, from the tip
+  to the crust, as you burn calories. Past three slices it shows one slice and a count
+  (for example, `x 3.8`).
+- Sizes the slices to the data field and keeps them inside round bezels, in every layout.
+- Follows the data field's background colour (dark mode).
+- Pops up a "+1 Slice!" alert (CIQ 3.2+) with a tone or vibration each time you earn a whole
+  slice.
+- Records "Guilt-free Pizzas" to the activity FIT file: a chart and a total in the Garmin
+  Connect activity summary.
+- Supports 178 devices: watches and Edge bike computers.
 
 ## Building
 
@@ -65,8 +63,21 @@ in `manifest.xml` before each upload.
 ### Supported devices
 
 `./build.sh products` lists every downloaded device that supports data fields in
-`manifest.xml`. It skips the devices in `excluded-devices.txt`. Those devices ran out of
-memory at startup in the simulator.
+`manifest.xml`. It skips any device listed in `excluded-devices.txt` (none at the moment).
+
+Connect IQ 1.x devices draw bitmaps without transparency. `monkey.jungle` gives them the
+slices from `resources-ciq1/`, which are flattened onto white.
+
+### Pizza images
+
+The slices in `resources/drawables/` are generated from `art/pizza_orig.png`:
+
+```sh
+python3 art/make_slices.py art/pizza_orig.png resources/drawables 18,24,32,42,54,70,90,116
+```
+
+The data field picks the largest size that fits the field. On devices before CIQ 4 it also
+limits the size by free memory.
 
 ## Project layout
 
@@ -78,11 +89,12 @@ excluded-devices.txt         devices left out of the manifest
 source/
   wannapizzaApp.mc           application entry point
   wannapizzaView.mc          the data field: calories -> slices, layout, alerts, FIT fields
-  PizzaArt.mc                vector pizza slice drawing
 resources/
-  drawables/                 launcher icon
+  drawables/                 launcher icon, slice and grey "ghost" bitmaps in 8 sizes
   strings/                   app name and FIT field labels
   fitcontributions/          how FIT fields appear in Garmin Connect
+resources-ciq1/              slices flattened onto white for Connect IQ 1.x devices
+art/                         source pizza image and the script that makes the slices
 store-screenshots/           Connect IQ Store preview images
 ```
 

@@ -1,3 +1,15 @@
 project.manifest = manifest.xml
 
 
+
+# Connect IQ 1.x devices have no bitmap transparency: use slices flattened onto white.
+epix.resourcePath = $(epix.resourcePath);resources-ciq1
+d2bravo.resourcePath = $(d2bravo.resourcePath);resources-ciq1
+fenix3.resourcePath = $(fenix3.resourcePath);resources-ciq1
+fenix3_hr.resourcePath = $(fenix3_hr.resourcePath);resources-ciq1
+fr230.resourcePath = $(fr230.resourcePath);resources-ciq1
+fr235.resourcePath = $(fr235.resourcePath);resources-ciq1
+d2bravo_titanium.resourcePath = $(d2bravo_titanium.resourcePath);resources-ciq1
+fr630.resourcePath = $(fr630.resourcePath);resources-ciq1
+fr920xt.resourcePath = $(fr920xt.resourcePath);resources-ciq1
+vivoactive.resourcePath = $(vivoactive.resourcePath);resources-ciq1
