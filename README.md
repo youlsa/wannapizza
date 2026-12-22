@@ -7,7 +7,7 @@ shows them on your watch or bike computer while you train.
 Available on the Connect IQ Store:
 [Wanna Pizza?](https://apps.garmin.com/apps/9e0377c7-f999-4371-b4a8-e0cbfceaa541)
 
-![Screenshots](store-screenshots/01-fr965-0.png)
+![Screenshots](store-screenshots/05-fr965-1094.png)
 
 ## Features
 
