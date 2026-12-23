@@ -44,3 +44,4 @@ class wannapizzaApp extends Application.AppBase {
         WatchUi.requestUpdate();
     }
 
+}
