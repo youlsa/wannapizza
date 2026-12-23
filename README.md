@@ -1,7 +1,7 @@
 # Wanna Pizza?
 
 A Garmin Connect IQ **data field** that turns your workout into a pizza-seeking adventure.
-It converts the calories you burn into guilt-free pizza slices (1 slice = 288 kcal) and
+It converts the calories you burn into guilt-free pizza slices (1 slice = 288 kcal by default) and
 shows them on your watch or bike computer while you train.
 
 Available on the Connect IQ Store:
@@ -20,6 +20,8 @@ Available on the Connect IQ Store:
   slice.
 - Records "Guilt-free Pizzas" to the activity FIT file: a chart and a total in the Garmin
   Connect activity summary.
+- Lets you set how many calories a slice is worth ("Calories per slice", 10-5000 kcal,
+  default 288) in the Connect IQ / Garmin Connect app settings.
 - Supports 178 devices: watches and Edge bike computers.
 
 ## Building
@@ -91,7 +93,8 @@ source/
   wannapizzaView.mc          the data field: calories -> slices, layout, alerts, FIT fields
 resources/
   drawables/                 launcher icon, slice and grey "ghost" bitmaps in 8 sizes
-  strings/                   app name and FIT field labels
+  strings/                   app name, FIT field and setting labels
+  settings/                  "Calories per slice" setting and its default
   fitcontributions/          how FIT fields appear in Garmin Connect
 resources-ciq1/              slices flattened onto white for Connect IQ 1.x devices
 art/                         source pizza image and the script that makes the slices

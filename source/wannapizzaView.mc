@@ -5,7 +5,31 @@ using Toybox.Attention;
 using Toybox.FitContributor;
 using Toybox.System;
 
-const CALORIES_PER_SLICE = 288.0;
+using Toybox.Application;
+using Toybox.Lang;
+
+const DEFAULT_KCAL_PER_SLICE = 288.0;
+
+// The "Calories per slice" setting (resources/settings), or the default if it is unset or invalid.
+function readKcalPerSlice() {
+    var v = null;
+    try {
+        if (Application has :Properties) {
+            v = Application.Properties.getValue("kcalPerSlice");
+        } else {
+            v = Application.getApp().getProperty("kcalPerSlice");
+        }
+    } catch (e) {
+        v = null;
+    }
+    if (v instanceof Lang.String) {
+        v = v.toFloat();
+    }
+    if ((v instanceof Lang.Number || v instanceof Lang.Float || v instanceof Lang.Long || v instanceof Lang.Double) && v >= 10) {
+        return v.toFloat();
+    }
+    return DEFAULT_KCAL_PER_SLICE;
+}
 
 // Slice bitmaps come in these heights (resources/drawables/slice<h>.png and ghost<h>.png).
 // Width is about 1.5 x height; the tip is at the bottom left, the crust on the right.
@@ -47,6 +71,7 @@ function drawSlice(dc, x, y, frac, color, ghost) {
 class wannapizzaView extends WatchUi.DataField {
 
     hidden var mPizzas = 0.0;
+    hidden var mKcalPerSlice = DEFAULT_KCAL_PER_SLICE;
     hidden var mLastWhole = -1;        // -1 until the first compute(), so no alert on start-up
     hidden var mRecordField;           // per-second chart in Garmin Connect
     hidden var mSessionField;          // total in the activity summary
@@ -89,6 +114,13 @@ class wannapizzaView extends WatchUi.DataField {
         mRecordField.setData(0.0);
         mSessionField.setData(0.0);
         mMaxIdx = maxSizeForMemory();
+        mKcalPerSlice = readKcalPerSlice();
+    }
+
+    // Called by the app when the user changes settings in Garmin Connect.
+    function onSettingsChanged() {
+        mKcalPerSlice = readKcalPerSlice();
+        mLastWhole = -1;    // the slice count jumps; do not celebrate that
     }
 
     // On devices that keep bitmaps in the app heap (before CIQ 4), large slices do not fit in
@@ -114,7 +146,7 @@ class wannapizzaView extends WatchUi.DataField {
         if (info has :calories && info.calories != null) {
             calories = info.calories;
         }
-        mPizzas = calories / CALORIES_PER_SLICE;
+        mPizzas = calories / mKcalPerSlice;
         mRecordField.setData(mPizzas.toFloat());
         mSessionField.setData(mPizzas.toFloat());
 

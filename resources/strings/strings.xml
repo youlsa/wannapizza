@@ -4,4 +4,7 @@
     <string id="pizzaLabel">Pizzas</string>
     <string id="totalLabel">Guilt-free Pizzas</string>
     <string id="unitLabel">slices</string>
+    <string id="kcalTitle">Calories per slice (kcal)</string>
+    <string id="kcalPrompt">kcal you need to burn to earn one slice. Default: 288</string>
+    <string id="kcalError">Enter a number from 10 to 5000</string>
 </strings>

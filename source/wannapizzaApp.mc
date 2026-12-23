@@ -1,8 +1,11 @@
 using Toybox.Application;
 using Toybox.System;
+using Toybox.WatchUi;
 
 
 class wannapizzaApp extends Application.AppBase {
+
+    hidden var mView = null;
 
     function initialize() {
         AppBase.initialize();
@@ -29,7 +32,15 @@ class wannapizzaApp extends Application.AppBase {
 		{
 			kind_of_food = 1;
 		}
-        return [ new wannapizzaView(kind_of_food) ];
+        mView = new wannapizzaView(kind_of_food);
+        return [ mView ];
     }
 
-}
+    // Settings were changed in Garmin Connect / Connect IQ while the field is running.
+    function onSettingsChanged() {
+        if (mView != null) {
+            mView.onSettingsChanged();
+        }
+        WatchUi.requestUpdate();
+    }
+

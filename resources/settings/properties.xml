@@ -1,0 +1,4 @@
+<properties>
+    <!-- Calories (kcal) burned to earn one slice. 288 kcal is a typical slice of pizza. -->
+    <property id="kcalPerSlice" type="number">288</property>
+</properties>
