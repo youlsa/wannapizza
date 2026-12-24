@@ -1,8 +1,8 @@
 # Wanna Pizza?
 
 A Garmin Connect IQ **data field** that turns your workout into a pizza-seeking adventure.
-It converts the calories you burn into guilt-free pizza slices (1 slice = 288 kcal by default) and
-shows them on your watch or bike computer while you train.
+It converts the calories you burn into guilt-free pizza slices (1 slice = 288 kcal), or
+beers, ramen or fried chicken, and shows them on your watch or bike computer while you train.
 
 Available on the Connect IQ Store:
 [Wanna Pizza?](https://apps.garmin.com/apps/9e0377c7-f999-4371-b4a8-e0cbfceaa541)
@@ -11,18 +11,30 @@ Available on the Connect IQ Store:
 
 ## Features
 
-- Shows up to three slices side by side. The current slice fills up in colour, from the tip
-  to the crust, as you burn calories. Past three slices it shows one slice and a count
-  (for example, `x 3.8`).
+- Pick your treat in the settings:
+
+  | Food | Serving | kcal | Source |
+  |---|---|---|---|
+  | Pizza (default) | 1 slice | 288 | |
+  | Beer | 500 ml | 215 | USDA, regular beer: 43 kcal/100 ml |
+  | Ramen | 1 pack (120 g) | 500 | Nongshim Shin Ramyun label |
+  | Fried chicken | 1 drumstick | 193 | USDA, batter-fried drumstick with skin |
+
+  Or set your own calories per serving (10-5000 kcal).
+- Shows up to three servings side by side. The current one fills up in colour as you burn
+  calories (a pizza slice from the tip, a beer from the bottom). Past three it shows one
+  and a count (for example, `x 3.8`).
+- Before you start, shows what you earned this week (Monday to Sunday), for example
+  `This week: 12`.
 - Sizes the slices to the data field and keeps them inside round bezels, in every layout.
 - Follows the data field's background colour (dark mode).
 - Pops up a "+1 Slice!" alert (CIQ 3.2+) with a tone or vibration each time you earn a whole
-  slice.
-- Records "Guilt-free Pizzas" to the activity FIT file: a chart and a total in the Garmin
+  serving.
+- Records "Guilt-free Treats" to the activity FIT file: a chart and a total in the Garmin
   Connect activity summary.
-- Lets you set how many calories a slice is worth ("Calories per slice", 10-5000 kcal,
-  default 288) in the Connect IQ / Garmin Connect app settings.
-- Supports 178 devices: watches and Edge bike computers.
+- Supports 178 devices: watches and Edge bike computers. On the Connect IQ 1.x devices
+  (fēnix 3, Forerunner 230/235/630/920XT, vívoactive, D2 Bravo, epix), which give a data
+  field as little as 16 KB of memory, it shows pizza only and no weekly total.
 
 ## Building
 
@@ -67,16 +79,26 @@ in `manifest.xml` before each upload.
 `./build.sh products` lists every downloaded device that supports data fields in
 `manifest.xml`. It skips any device listed in `excluded-devices.txt` (none at the moment).
 
-Connect IQ 1.x devices draw bitmaps without transparency. `monkey.jungle` gives them the
-slices from `resources-ciq1/`, which are flattened onto white.
+`monkey.jungle` builds the Connect IQ 1.x devices without the other foods
+(`resources-foods/`, code annotated `(:foods)`) and the weekly total (`(:weekly)`), so they
+fit in 16 KB. They also draw bitmaps without transparency, so they get pizza slices
+flattened onto white from `resources-ciq1/`.
 
-### Pizza images
+### Food images
 
-The slices in `resources/drawables/` are generated from `art/pizza_orig.png`:
+`art/<food>_orig.png` are the source images. Pizza is a clip-art slice; beer, ramen and
+chicken are drawn by `art/draw_foods.py`. Generate every bitmap, the `drawables.xml` files
+and `source/FoodArt.mc` with:
 
 ```sh
-python3 art/make_slices.py art/pizza_orig.png resources/drawables 18,24,32,42,54,70,90,116
+python3 art/draw_foods.py art      # only after changing the drawings
+python3 art/make_food_art.py
 ```
+
+Each food comes in 7 heights (18-90 px), in colour and as a grey "ghost" for the part not
+yet earned. Colour bitmaps have at most 15 colours and ghosts 3 greys, each with an explicit
+palette: with transparency that is 16 and 4 palette entries, so they are stored at 4 and 2
+bits per pixel. One more colour would double their size in the `.prg`.
 
 The data field picks the largest size that fits the field. On devices before CIQ 4 it also
 limits the size by free memory.
@@ -90,14 +112,17 @@ build.sh                     build / export helper
 excluded-devices.txt         devices left out of the manifest
 source/
   wannapizzaApp.mc           application entry point
-  wannapizzaView.mc          the data field: calories -> slices, layout, alerts, FIT fields
+  wannapizzaView.mc          the data field: calories -> servings, layout, alerts, FIT
+                             fields, weekly total
+  FoodArt.mc                 generated: bitmap sizes and resource ids
 resources/
-  drawables/                 launcher icon, slice and grey "ghost" bitmaps in 8 sizes
+  drawables/                 launcher icon, pizza bitmaps
   strings/                   app name, FIT field and setting labels
-  settings/                  "Calories per slice" setting and its default
+  settings/                  food and custom calories settings
   fitcontributions/          how FIT fields appear in Garmin Connect
-resources-ciq1/              slices flattened onto white for Connect IQ 1.x devices
-art/                         source pizza image and the script that makes the slices
+resources-foods/             beer, ramen and chicken bitmaps (not on Connect IQ 1.x)
+resources-ciq1/              pizza flattened onto white for Connect IQ 1.x devices
+art/                         source images and the scripts that make the bitmaps
 store-screenshots/           Connect IQ Store preview images
 ```
 

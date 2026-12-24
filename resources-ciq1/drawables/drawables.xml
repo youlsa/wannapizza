@@ -1,19 +1,17 @@
 <!-- Connect IQ 1.x devices draw bitmaps without transparency: these copies are flattened onto white. -->
 <drawables>
-    <bitmap id="ghost18" filename="ghost18.png" />
-    <bitmap id="ghost24" filename="ghost24.png" />
-    <bitmap id="ghost32" filename="ghost32.png" />
-    <bitmap id="ghost42" filename="ghost42.png" />
-    <bitmap id="ghost54" filename="ghost54.png" />
-    <bitmap id="ghost70" filename="ghost70.png" />
-    <bitmap id="ghost90" filename="ghost90.png" />
-    <bitmap id="ghost116" filename="ghost116.png" />
-    <bitmap id="slice18" filename="slice18.png" />
-    <bitmap id="slice24" filename="slice24.png" />
-    <bitmap id="slice32" filename="slice32.png" />
-    <bitmap id="slice42" filename="slice42.png" />
-    <bitmap id="slice54" filename="slice54.png" />
-    <bitmap id="slice70" filename="slice70.png" />
-    <bitmap id="slice90" filename="slice90.png" />
-    <bitmap id="slice116" filename="slice116.png" />
+    <bitmap id="pizza18" filename="pizza18.png" dithering="none"><palette><color>180000</color><color>207800</color><color>381000</color><color>704010</color><color>78AC30</color><color>B05808</color><color>B0C848</color><color>C87C30</color><color>D0B060</color><color>E0F058</color><color>E80C00</color><color>F0C860</color><color>F8FC70</color><color>F8FCF8</color><color>FFFFFF</color></palette></bitmap>
+    <bitmap id="pizzag18" filename="pizzag18.png" dithering="none"><palette><color>606060</color><color>B0B0B0</color><color>FFFFFF</color></palette></bitmap>
+    <bitmap id="pizza24" filename="pizza24.png" dithering="none"><palette><color>106000</color><color>180400</color><color>482000</color><color>60A418</color><color>884808</color><color>A09038</color><color>B8D448</color><color>C86408</color><color>C8AC58</color><color>E00C00</color><color>E8F860</color><color>F0CC70</color><color>F8FC70</color><color>F8FCF8</color><color>FFFFFF</color></palette></bitmap>
+    <bitmap id="pizzag24" filename="pizzag24.png" dithering="none"><palette><color>606060</color><color>B0B0B0</color><color>FFFFFF</color></palette></bitmap>
+    <bitmap id="pizza32" filename="pizza32.png" dithering="none"><palette><color>100400</color><color>106C00</color><color>482808</color><color>58D808</color><color>786828</color><color>982400</color><color>A89C40</color><color>C06408</color><color>C8DC50</color><color>E8C068</color><color>E8F860</color><color>F01000</color><color>F8FC70</color><color>F8FCF8</color><color>FFFFFF</color></palette></bitmap>
+    <bitmap id="pizzag32" filename="pizzag32.png" dithering="none"><palette><color>606060</color><color>B0B0B0</color><color>FFFFFF</color></palette></bitmap>
+    <bitmap id="pizza42" filename="pizza42.png" dithering="none"><palette><color>100400</color><color>208400</color><color>501800</color><color>585420</color><color>808030</color><color>A8A048</color><color>B85C00</color><color>C0D848</color><color>E81400</color><color>E8BC70</color><color>E8F458</color><color>F8F078</color><color>F8FC68</color><color>F8FCF8</color><color>FFFFFF</color></palette></bitmap>
+    <bitmap id="pizzag42" filename="pizzag42.png" dithering="none"><palette><color>606060</color><color>B0B0B0</color><color>FFFFFF</color></palette></bitmap>
+    <bitmap id="pizza54" filename="pizza54.png" dithering="none"><palette><color>080400</color><color>187000</color><color>481C00</color><color>50D000</color><color>605C20</color><color>908C38</color><color>B0B448</color><color>B86000</color><color>E8F458</color><color>F01800</color><color>F0C468</color><color>F8F078</color><color>F8FC68</color><color>F8FCF8</color><color>FFFFFF</color></palette></bitmap>
+    <bitmap id="pizzag54" filename="pizzag54.png" dithering="none"><palette><color>606060</color><color>B0B0B0</color><color>FFFFFF</color></palette></bitmap>
+    <bitmap id="pizza70" filename="pizza70.png" dithering="none"><palette><color>080400</color><color>284C08</color><color>48BC00</color><color>501800</color><color>787430</color><color>A8A848</color><color>B86000</color><color>D8BC88</color><color>E8F458</color><color>F02000</color><color>F0C860</color><color>F8E870</color><color>F8FC68</color><color>F8FCF8</color><color>FFFFFF</color></palette></bitmap>
+    <bitmap id="pizzag70" filename="pizzag70.png" dithering="none"><palette><color>606060</color><color>B0B0B0</color><color>FFFFFF</color></palette></bitmap>
+    <bitmap id="pizza90" filename="pizza90.png" dithering="none"><palette><color>000800</color><color>406C10</color><color>481C00</color><color>60E800</color><color>908C40</color><color>B86000</color><color>D8BC88</color><color>E8F458</color><color>F02000</color><color>F0C458</color><color>F8E078</color><color>F8FC60</color><color>F8FC70</color><color>F8FCF8</color><color>FFFFFF</color></palette></bitmap>
+    <bitmap id="pizzag90" filename="pizzag90.png" dithering="none"><palette><color>606060</color><color>B0B0B0</color><color>FFFFFF</color></palette></bitmap>
 </drawables>

@@ -1,4 +1,6 @@
 <properties>
-    <!-- Calories (kcal) burned to earn one slice. 288 kcal is a typical slice of pizza. -->
-    <property id="kcalPerSlice" type="number">288</property>
+    <!-- 0 pizza, 1 beer, 2 ramen, 3 fried chicken: the order of FOODS in art/make_food_art.py -->
+    <property id="food" type="number">0</property>
+    <!-- Custom kcal per serving; 0 uses the chosen food's usual calories (FOOD_KCAL). -->
+    <property id="kcalPerItem" type="number">0</property>
 </properties>

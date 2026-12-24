@@ -1,5 +1,13 @@
 <settings>
-    <setting propertyKey="@Properties.kcalPerSlice" title="@Strings.kcalTitle" prompt="@Strings.kcalPrompt">
-        <settingConfig type="numeric" min="10" max="5000" errorMessage="@Strings.kcalError" />
+    <setting propertyKey="@Properties.food" title="@Strings.foodTitle">
+        <settingConfig type="list">
+            <listEntry value="0">@Strings.foodPizza</listEntry>
+            <listEntry value="1">@Strings.foodBeer</listEntry>
+            <listEntry value="2">@Strings.foodRamen</listEntry>
+            <listEntry value="3">@Strings.foodChicken</listEntry>
+        </settingConfig>
+    </setting>
+    <setting propertyKey="@Properties.kcalPerItem" title="@Strings.kcalTitle" prompt="@Strings.kcalPrompt">
+        <settingConfig type="numeric" min="0" max="5000" errorMessage="@Strings.kcalError" />
     </setting>
 </settings>

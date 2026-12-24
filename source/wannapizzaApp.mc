@@ -13,11 +13,6 @@ class wannapizzaApp extends Application.AppBase {
 
     // onStart() is called on application start up
     function onStart(state) {
-         System.println("Hello Monkey C!");
-         if(getProperty("nKindOfFood") == null)
-         {
-         	setProperty("nKindOfFood", 1);
-         }
     }
 
     // onStop() is called when your application is exiting
@@ -26,13 +21,7 @@ class wannapizzaApp extends Application.AppBase {
 
     //! Return the initial view of your application here
     function getInitialView() {
-		var app = Application.getApp();
-		var kind_of_food = app.getProperty("nKindOfFood");
-		if(kind_of_food == null)
-		{
-			kind_of_food = 1;
-		}
-        mView = new wannapizzaView(kind_of_food);
+        mView = new wannapizzaView();
         return [ mView ];
     }
 
