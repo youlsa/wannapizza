@@ -1,15 +1,10 @@
 <strings>
     <string id="AppName">wannapizza</string>
-    <string id="chartTitle">Guilt-free Treats</string>
-    <string id="pizzaLabel">Treats</string>
-    <string id="totalLabel">Guilt-free Treats</string>
-    <string id="unitLabel">servings</string>
-    <string id="foodTitle">Food</string>
-    <string id="foodPizza">Pizza, 1 slice (288 kcal)</string>
-    <string id="foodBeer">Beer, 500 ml (215 kcal)</string>
-    <string id="foodRamen">Instant ramen, 1 pack (500 kcal)</string>
-    <string id="foodChicken">Fried chicken, 1 drumstick (193 kcal)</string>
-    <string id="kcalTitle">Custom calories per serving (kcal)</string>
-    <string id="kcalPrompt">0 = use the food's calories above</string>
-    <string id="kcalError">Enter 0, or a number from 10 to 5000</string>
+    <string id="chartTitle">Guilt-free Pizzas</string>
+    <string id="pizzaLabel">Pizzas</string>
+    <string id="totalLabel">Guilt-free Pizzas</string>
+    <string id="unitLabel">slices</string>
+    <string id="kcalTitle">Calories per slice (kcal)</string>
+    <string id="kcalPrompt">kcal you need to burn to earn one slice. Default: 288</string>
+    <string id="kcalError">Enter a number from 10 to 5000</string>
 </strings>

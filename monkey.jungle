@@ -1,27 +1,15 @@
 project.manifest = manifest.xml
 
-base.resourcePath = resources;resources-foods
-base.excludeAnnotations = noweekly;pizzaonly
 
-# Connect IQ 1.x devices (most give a data field only 16 KB): pizza only, no weekly total,
-# and slices flattened onto white because they draw bitmaps without transparency.
-epix.resourcePath = resources;resources-ciq1
-epix.excludeAnnotations = weekly;foods
-d2bravo.resourcePath = resources;resources-ciq1
-d2bravo.excludeAnnotations = weekly;foods
-d2bravo_titanium.resourcePath = resources;resources-ciq1
-d2bravo_titanium.excludeAnnotations = weekly;foods
-fenix3.resourcePath = resources;resources-ciq1
-fenix3.excludeAnnotations = weekly;foods
-fenix3_hr.resourcePath = resources;resources-ciq1
-fenix3_hr.excludeAnnotations = weekly;foods
-fr230.resourcePath = resources;resources-ciq1
-fr230.excludeAnnotations = weekly;foods
-fr235.resourcePath = resources;resources-ciq1
-fr235.excludeAnnotations = weekly;foods
-fr630.resourcePath = resources;resources-ciq1
-fr630.excludeAnnotations = weekly;foods
-fr920xt.resourcePath = resources;resources-ciq1
-fr920xt.excludeAnnotations = weekly;foods
-vivoactive.resourcePath = resources;resources-ciq1
-vivoactive.excludeAnnotations = weekly;foods
+
+# Connect IQ 1.x devices have no bitmap transparency: use slices flattened onto white.
+epix.resourcePath = $(epix.resourcePath);resources-ciq1
+d2bravo.resourcePath = $(d2bravo.resourcePath);resources-ciq1
+fenix3.resourcePath = $(fenix3.resourcePath);resources-ciq1
+fenix3_hr.resourcePath = $(fenix3_hr.resourcePath);resources-ciq1
+fr230.resourcePath = $(fr230.resourcePath);resources-ciq1
+fr235.resourcePath = $(fr235.resourcePath);resources-ciq1
+d2bravo_titanium.resourcePath = $(d2bravo_titanium.resourcePath);resources-ciq1
+fr630.resourcePath = $(fr630.resourcePath);resources-ciq1
+fr920xt.resourcePath = $(fr920xt.resourcePath);resources-ciq1
+vivoactive.resourcePath = $(vivoactive.resourcePath);resources-ciq1
