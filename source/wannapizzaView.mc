@@ -36,7 +36,31 @@ function readKcalPerSlice() {
 const SLICE_HEIGHTS = [18, 24, 32, 42, 54, 70, 90, 116];
 const SLICE_ASPECT = 1.5;
 
-function sliceResource(i, ghost) {
+// Devices with bitmap transparency use the same slices on any background.
+(:transparent)
+function sliceResource(i, ghost, dark) {
+    if (ghost) {
+        return [Rez.Drawables.ghost18, Rez.Drawables.ghost24, Rez.Drawables.ghost32, Rez.Drawables.ghost42,
+                Rez.Drawables.ghost54, Rez.Drawables.ghost70, Rez.Drawables.ghost90, Rez.Drawables.ghost116][i];
+    }
+    return [Rez.Drawables.slice18, Rez.Drawables.slice24, Rez.Drawables.slice32, Rez.Drawables.slice42,
+            Rez.Drawables.slice54, Rez.Drawables.slice70, Rez.Drawables.slice90, Rez.Drawables.slice116][i];
+}
+
+// Connect IQ 1.x devices have no bitmap transparency: their slices are flattened onto white,
+// with copies flattened onto black for dark backgrounds (resources-ciq1, art/flatten_ciq1.py).
+// The black copies stop at 70 px (most of these devices cannot load larger ones anyway), so
+// the two largest sizes fall back to it; drawing code uses the loaded bitmap's own size.
+(:ciq1)
+function sliceResource(i, ghost, dark) {
+    if (dark) {
+        if (ghost) {
+            return [Rez.Drawables.ghostb18, Rez.Drawables.ghostb24, Rez.Drawables.ghostb32, Rez.Drawables.ghostb42,
+                    Rez.Drawables.ghostb54, Rez.Drawables.ghostb70, Rez.Drawables.ghostb70, Rez.Drawables.ghostb70][i];
+        }
+        return [Rez.Drawables.sliceb18, Rez.Drawables.sliceb24, Rez.Drawables.sliceb32, Rez.Drawables.sliceb42,
+                Rez.Drawables.sliceb54, Rez.Drawables.sliceb70, Rez.Drawables.sliceb70, Rez.Drawables.sliceb70][i];
+    }
     if (ghost) {
         return [Rez.Drawables.ghost18, Rez.Drawables.ghost24, Rez.Drawables.ghost32, Rez.Drawables.ghost42,
                 Rez.Drawables.ghost54, Rez.Drawables.ghost70, Rez.Drawables.ghost90, Rez.Drawables.ghost116][i];
@@ -76,11 +100,13 @@ class wannapizzaView extends WatchUi.DataField {
     hidden var mRecordField;           // per-second chart in Garmin Connect
     hidden var mSessionField;          // total in the activity summary
     hidden var mFg;
+    hidden var mDark = false;
 
     // Loaded bitmaps and which size they are (-1: none).
     hidden var mColor = null;
     hidden var mGhost = null;
     hidden var mLoaded = -1;
+    hidden var mLoadedDark = false;
     hidden var mMaxIdx = 0;
 
     // Field geometry. mOx/mOy is where the field is drawn in the dc (always 0 on a device);
@@ -107,12 +133,15 @@ class wannapizzaView extends WatchUi.DataField {
 
     function initialize(foodnum) {
         DataField.initialize();
-        mRecordField = createField("Guilt-free Pizzas", 0, FitContributor.DATA_TYPE_FLOAT,
-            {:mesgType => FitContributor.MESG_TYPE_RECORD, :units => "slices"});
-        mSessionField = createField("Total Pizzas", 1, FitContributor.DATA_TYPE_FLOAT,
-            {:mesgType => FitContributor.MESG_TYPE_SESSION, :units => "slices"});
-        mRecordField.setData(0.0);
-        mSessionField.setData(0.0);
+        // Some old devices (epix) cannot write FIT fields: skip them there instead of crashing.
+        if (self has :createField) {
+            mRecordField = createField("Guilt-free Pizzas", 0, FitContributor.DATA_TYPE_FLOAT,
+                {:mesgType => FitContributor.MESG_TYPE_RECORD, :units => "slices"});
+            mSessionField = createField("Total Pizzas", 1, FitContributor.DATA_TYPE_FLOAT,
+                {:mesgType => FitContributor.MESG_TYPE_SESSION, :units => "slices"});
+            mRecordField.setData(0.0);
+            mSessionField.setData(0.0);
+        }
         mMaxIdx = maxSizeForMemory();
         mKcalPerSlice = readKcalPerSlice();
     }
@@ -147,8 +176,10 @@ class wannapizzaView extends WatchUi.DataField {
             calories = info.calories;
         }
         mPizzas = calories / mKcalPerSlice;
-        mRecordField.setData(mPizzas.toFloat());
-        mSessionField.setData(mPizzas.toFloat());
+        if (mRecordField != null) {
+            mRecordField.setData(mPizzas.toFloat());
+            mSessionField.setData(mPizzas.toFloat());
+        }
 
         var whole = mPizzas.toNumber();
         if (mLastWhole >= 0 && whole > mLastWhole) {
@@ -234,7 +265,8 @@ class wannapizzaView extends WatchUi.DataField {
 
     hidden function drawField(dc) {
         var bg = getBackgroundColor();
-        mFg = (bg == Graphics.COLOR_BLACK) ? Graphics.COLOR_WHITE : Graphics.COLOR_BLACK;
+        mDark = (bg == Graphics.COLOR_BLACK);
+        mFg = mDark ? Graphics.COLOR_WHITE : Graphics.COLOR_BLACK;
         dc.setColor(bg, bg);
         dc.fillRectangle(mOx, mOy, mW, mH);
 
@@ -250,12 +282,13 @@ class wannapizzaView extends WatchUi.DataField {
 
     // Make the bitmaps of size index i the loaded ones.
     hidden function load(i) {
-        if (i != mLoaded) {
+        if (i != mLoaded || mDark != mLoadedDark) {
             mColor = null;
             mGhost = null;
-            mColor = WatchUi.loadResource(sliceResource(i, false));
-            mGhost = WatchUi.loadResource(sliceResource(i, true));
+            mColor = WatchUi.loadResource(sliceResource(i, false, mDark));
+            mGhost = WatchUi.loadResource(sliceResource(i, true, mDark));
             mLoaded = i;
+            mLoadedDark = mDark;
         }
     }
 
@@ -281,7 +314,11 @@ class wannapizzaView extends WatchUi.DataField {
 
     // Up to three slices side by side; the last one fills up as calories are burned.
     hidden function drawRow(dc, n) {
-        var k = Math.ceil(n).toNumber();
+        // Round up by hand: Math.ceil is missing on some old devices (epix).
+        var k = n.toNumber();
+        if (k < n) {
+            k += 1;
+        }
         if (k < 1) {
             k = 1;
         }

@@ -1,4 +1,5 @@
-<!-- Connect IQ 1.x devices draw bitmaps without transparency: these copies are flattened onto white. -->
+<!-- Connect IQ 1.x devices draw bitmaps without transparency: these copies are flattened
+     onto white (slice/ghost) and black (sliceb/ghostb). Made by art/flatten_ciq1.py. -->
 <drawables>
     <bitmap id="ghost18" filename="ghost18.png" />
     <bitmap id="ghost24" filename="ghost24.png" />
@@ -8,6 +9,12 @@
     <bitmap id="ghost70" filename="ghost70.png" />
     <bitmap id="ghost90" filename="ghost90.png" />
     <bitmap id="ghost116" filename="ghost116.png" />
+    <bitmap id="ghostb18" filename="ghostb18.png" />
+    <bitmap id="ghostb24" filename="ghostb24.png" />
+    <bitmap id="ghostb32" filename="ghostb32.png" />
+    <bitmap id="ghostb42" filename="ghostb42.png" />
+    <bitmap id="ghostb54" filename="ghostb54.png" />
+    <bitmap id="ghostb70" filename="ghostb70.png" />
     <bitmap id="slice18" filename="slice18.png" />
     <bitmap id="slice24" filename="slice24.png" />
     <bitmap id="slice32" filename="slice32.png" />
@@ -16,4 +23,10 @@
     <bitmap id="slice70" filename="slice70.png" />
     <bitmap id="slice90" filename="slice90.png" />
     <bitmap id="slice116" filename="slice116.png" />
+    <bitmap id="sliceb18" filename="sliceb18.png" />
+    <bitmap id="sliceb24" filename="sliceb24.png" />
+    <bitmap id="sliceb32" filename="sliceb32.png" />
+    <bitmap id="sliceb42" filename="sliceb42.png" />
+    <bitmap id="sliceb54" filename="sliceb54.png" />
+    <bitmap id="sliceb70" filename="sliceb70.png" />
 </drawables>

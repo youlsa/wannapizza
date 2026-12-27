@@ -68,7 +68,8 @@ in `manifest.xml` before each upload.
 `manifest.xml`. It skips any device listed in `excluded-devices.txt` (none at the moment).
 
 Connect IQ 1.x devices draw bitmaps without transparency. `monkey.jungle` gives them the
-slices from `resources-ciq1/`, which are flattened onto white.
+slices from `resources-ciq1/`, flattened onto white and onto black (for dark backgrounds),
+and the `(:ciq1)` code that picks between them. The black copies stop at 70 px.
 
 ### Pizza images
 
@@ -76,6 +77,7 @@ The slices in `resources/drawables/` are generated from `art/pizza_orig.png`:
 
 ```sh
 python3 art/make_slices.py art/pizza_orig.png resources/drawables 18,24,32,42,54,70,90,116
+python3 art/flatten_ciq1.py     # then refresh resources-ciq1/
 ```
 
 The data field picks the largest size that fits the field. On devices before CIQ 4 it also
@@ -96,7 +98,8 @@ resources/
   strings/                   app name, FIT field and setting labels
   settings/                  "Calories per slice" setting and its default
   fitcontributions/          how FIT fields appear in Garmin Connect
-resources-ciq1/              slices flattened onto white for Connect IQ 1.x devices
+resources-ciq1/              slices flattened onto white and black for Connect IQ 1.x devices
+resources-kor/               Korean text for Garmin Connect (settings, activity charts)
 art/                         source pizza image and the script that makes the slices
 store-screenshots/           Connect IQ Store preview images
 ```
