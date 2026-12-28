@@ -131,7 +131,7 @@ class wannapizzaView extends WatchUi.DataField {
     hidden const TEXT_FONTS = [Graphics.FONT_LARGE, Graphics.FONT_MEDIUM, Graphics.FONT_SMALL,
                                Graphics.FONT_TINY, Graphics.FONT_XTINY];
 
-    function initialize(foodnum) {
+    function initialize() {
         DataField.initialize();
         // Some old devices (epix) cannot write FIT fields: skip them there instead of crashing.
         if (self has :createField) {
@@ -353,7 +353,7 @@ class wannapizzaView extends WatchUi.DataField {
         var minRatio = (text.find("\n") != null) ? 0.45 : 0.7;
         for (var f = 0; f < TEXT_FONTS.size() && idx < 0; f++) {
             font = TEXT_FONTS[f];
-            var dims = dc.getTextDimensions(text, font);
+            var dims = dc.getTextDimensions(text, font) as Lang.Array<Lang.Number>;
             tw = dims[0];
             th = dims[1];
             for (var i = mMaxIdx; i >= 0; i--) {

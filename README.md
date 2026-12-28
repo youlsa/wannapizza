@@ -78,6 +78,7 @@ The slices in `resources/drawables/` are generated from `art/pizza_orig.png`:
 ```sh
 python3 art/make_slices.py art/pizza_orig.png resources/drawables 18,24,32,42,54,70,90,116
 python3 art/flatten_ciq1.py     # then refresh resources-ciq1/
+python3 art/make_icons.py       # launcher icons in every device's size
 ```
 
 The data field picks the largest size that fits the field. On devices before CIQ 4 it also
@@ -100,6 +101,7 @@ resources/
   fitcontributions/          how FIT fields appear in Garmin Connect
 resources-ciq1/              slices flattened onto white and black for Connect IQ 1.x devices
 resources-kor/               Korean text for Garmin Connect (settings, activity charts)
+resources-icon-<W>x<H>/      launcher icons for devices whose icon size is not 40x40
 art/                         source pizza image and the script that makes the slices
 store-screenshots/           Connect IQ Store preview images
 ```

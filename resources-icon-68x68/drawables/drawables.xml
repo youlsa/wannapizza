@@ -1,0 +1,4 @@
+<!-- 68x68 launcher icon, made by art/make_icons.py -->
+<drawables>
+    <bitmap id="LauncherIcon" filename="launcher_icon.png" />
+</drawables>

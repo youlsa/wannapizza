@@ -1,6 +1,7 @@
 <!-- Korean text for Garmin Connect (settings and activity charts). Strings left out here,
      and all text drawn on the watch, stay in English (resources/strings). -->
 <strings>
+    <string id="AppName">Wanna Pizza?</string>
     <string id="chartTitle">죄책감 없는 피자</string>
     <string id="pizzaLabel">피자</string>
     <string id="totalLabel">죄책감 없는 피자</string>
