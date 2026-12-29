@@ -69,6 +69,22 @@ function sliceResource(i, ghost, dark) {
             Rez.Drawables.slice54, Rez.Drawables.slice70, Rez.Drawables.slice90, Rez.Drawables.slice116][i];
 }
 
+// 1-bit screens: black-and-white slices (resources-mono, art/make_mono.py). The earned slice
+// reads on any background; the ghost is the outline only, white on dark and black on light.
+(:mono)
+function sliceResource(i, ghost, dark) {
+    if (ghost) {
+        if (dark) {
+            return [Rez.Drawables.ghostb18, Rez.Drawables.ghostb24, Rez.Drawables.ghostb32, Rez.Drawables.ghostb42,
+                    Rez.Drawables.ghostb54, Rez.Drawables.ghostb70, Rez.Drawables.ghostb90, Rez.Drawables.ghostb116][i];
+        }
+        return [Rez.Drawables.ghost18, Rez.Drawables.ghost24, Rez.Drawables.ghost32, Rez.Drawables.ghost42,
+                Rez.Drawables.ghost54, Rez.Drawables.ghost70, Rez.Drawables.ghost90, Rez.Drawables.ghost116][i];
+    }
+    return [Rez.Drawables.slice18, Rez.Drawables.slice24, Rez.Drawables.slice32, Rez.Drawables.slice42,
+            Rez.Drawables.slice54, Rez.Drawables.slice70, Rez.Drawables.slice90, Rez.Drawables.slice116][i];
+}
+
 // Draws a slice at (x, y). frac (0..1) is how much of it is earned: the earned part is drawn
 // in colour from the tip towards the crust, the rest as a grey ghost.
 function drawSlice(dc, x, y, frac, color, ghost) {

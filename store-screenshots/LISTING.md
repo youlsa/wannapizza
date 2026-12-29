@@ -83,7 +83,10 @@ https://github.com/youlsa/wannapizza
 ## What's New
 
 ```
-Version 1.2.2
+Version 1.2.3
+• Instinct and other black-and-white watches: new crisp black-and-white pizza art. The part you have not earned yet shows as an outline.
+
+1.2.2
 • New pizza app icon, sharp on every watch and bike computer.
 • The field now shows up as "Wanna Pizza?" in your device's app list.
 • Behind-the-scenes cleanup for better compatibility with future devices.
@@ -113,7 +116,10 @@ Version 1.2.2
 ```
 
 ```
-버전 1.2.2
+버전 1.2.3
+• Instinct 등 흑백 화면 기종: 흑백에서 선명하게 보이도록 피자 그림을 새로 그렸습니다. 아직 얻지 못한 부분은 윤곽선으로 보입니다.
+
+1.2.2
 • 새 피자 앱 아이콘: 모든 시계와 자전거 컴퓨터에서 선명하게.
 • 기기의 앱 목록에 "Wanna Pizza?"라는 이름으로 나옵니다.
 • 앞으로 나올 기기와 잘 맞도록 내부 정리.

@@ -78,8 +78,16 @@ The slices in `resources/drawables/` are generated from `art/pizza_orig.png`:
 ```sh
 python3 art/make_slices.py art/pizza_orig.png resources/drawables 18,24,32,42,54,70,90,116
 python3 art/flatten_ciq1.py     # then refresh resources-ciq1/
+python3 art/make_mono.py resources-mono/drawables 18,24,32,42,54,70,90,116
 python3 art/make_icons.py       # launcher icons in every device's size
 ```
+
+1-bit screens (Instinct, Descent G1, Edge 130) get black-and-white slices from
+`art/make_mono.py`, redrawn from the parts of the clip art: a white slice with black
+pepperoni, peppers and crust line, and a black outer edge, so it reads on black and on white
+fields. The part not earned yet is the outer outline only (`ghost`: black, for light fields;
+`ghostb`: white, for dark fields). `art/make_icons.py` adds `resources-mono` and the `(:mono)`
+annotation to those devices in `monkey.jungle`.
 
 The data field picks the largest size that fits the field. On devices before CIQ 4 it also
 limits the size by free memory.
