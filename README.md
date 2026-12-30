@@ -11,8 +11,8 @@ Available on the Connect IQ Store:
 
 ## Features
 
-- Shows up to three slices side by side. The current slice fills up in colour, from the tip
-  to the crust, as you burn calories. Past three slices it shows one slice and a count
+- Shows up to three slices side by side. The current slice fills up in colour in a round arc
+  from the tip outwards (like a pie eaten from the middle) as you burn calories. Past three slices it shows one slice and a count
   (for example, `x 3.8`).
 - Sizes the slices to the data field and keeps them inside round bezels, in every layout.
 - Follows the data field's background colour (dark mode).

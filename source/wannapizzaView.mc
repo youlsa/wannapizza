@@ -36,6 +36,10 @@ function readKcalPerSlice() {
 const SLICE_HEIGHTS = [18, 24, 32, 42, 54, 70, 90, 116];
 const SLICE_ASPECT = 1.5;
 
+// Radius (as a share of the tip-to-crust distance) that holds 0%, 10%, ... 100% of the
+// slice's area, measured on the slice art; drawSlice interpolates between them.
+const ARC_R = [0.0, 0.234, 0.364, 0.467, 0.558, 0.637, 0.709, 0.776, 0.838, 0.898, 1.0];
+
 // Devices with bitmap transparency use the same slices on any background.
 (:transparent)
 function sliceResource(i, ghost, dark) {
@@ -86,7 +90,7 @@ function sliceResource(i, ghost, dark) {
 }
 
 // Draws a slice at (x, y). frac (0..1) is how much of it is earned: the earned part is drawn
-// in colour from the tip towards the crust, the rest as a grey ghost.
+// in colour in a growing arc around the tip, the rest as a grey ghost.
 function drawSlice(dc, x, y, frac, color, ghost) {
     if (frac >= 1.0) {
         dc.drawBitmap(x, y, color);
@@ -101,10 +105,33 @@ function drawSlice(dc, x, y, frac, color, ghost) {
     if (frac <= 0.0) {
         return;
     }
-    // The slice is roughly a triangle with its tip on the left, so area grows with width squared.
-    var w = color.getWidth() * Math.sqrt(frac);
-    dc.setClip(x, y, w.toNumber() + 1, color.getHeight());
-    dc.drawBitmap(x, y, color);
+    // The earned part is what lies within a circle around the tip (bottom left), as if eaten
+    // from the middle of the pie outwards, so its edge is a round arc. ARC_R gives the radius
+    // that holds the earned share of the slice's area.
+    var sw = color.getWidth();
+    var sh = color.getHeight();
+    var t = frac * 10.0;
+    var i = t.toNumber();
+    if (i > 9) {
+        i = 9;
+    }
+    var r = 0.97 * sw * (ARC_R[i] + (ARC_R[i + 1] - ARC_R[i]) * (t - i));
+    var tx = x + 0.03 * sw;
+    var ty = y + 0.95 * sh;
+    // one clipped copy of the bitmap per strip of rows, each as wide as the circle there
+    var step = sh / 40 + 1;
+    for (var row = 0; row < sh; row += step) {
+        var dy = ty - (y + row + step / 2.0);
+        var q = r * r - dy * dy;
+        if (q <= 0) {
+            continue;
+        }
+        var cw = (tx + Math.sqrt(q) - x + 0.5).toNumber();
+        if (cw > 0) {
+            dc.setClip(x, y + row, cw, step);
+            dc.drawBitmap(x, y, color);
+        }
+    }
     dc.clearClip();
 }
 
