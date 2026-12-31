@@ -18,8 +18,8 @@ Available on the Connect IQ Store:
 - Follows the data field's background colour (dark mode).
 - Pops up a "+1 Slice!" alert (CIQ 3.2+) with a tone or vibration each time you earn a whole
   slice.
-- Records "Guilt-free Pizzas" to the activity FIT file: a chart and a total in the Garmin
-  Connect activity summary.
+- Records guilt-free slices to the activity FIT file: a chart, the total slices and the
+  whole pizzas they make (8 slices each) in the Garmin Connect activity summary.
 - Lets you set how many calories a slice is worth ("Calories per slice", 10-5000 kcal,
   default 288) in the Connect IQ / Garmin Connect app settings.
 - Supports 178 devices: watches and Edge bike computers.

@@ -9,6 +9,7 @@ using Toybox.Application;
 using Toybox.Lang;
 
 const DEFAULT_KCAL_PER_SLICE = 288.0;
+const SLICES_PER_PIZZA = 8.0;    // for the "whole pizzas" total in Garmin Connect
 
 // The "Calories per slice" setting (resources/settings), or the default if it is unset or invalid.
 function readKcalPerSlice() {
@@ -142,6 +143,7 @@ class wannapizzaView extends WatchUi.DataField {
     hidden var mLastWhole = -1;        // -1 until the first compute(), so no alert on start-up
     hidden var mRecordField;           // per-second chart in Garmin Connect
     hidden var mSessionField;          // total in the activity summary
+    hidden var mWholeField;            // whole pizzas (8 slices) in the activity summary
     hidden var mFg;
     hidden var mDark = false;
 
@@ -178,12 +180,15 @@ class wannapizzaView extends WatchUi.DataField {
         DataField.initialize();
         // Some old devices (epix) cannot write FIT fields: skip them there instead of crashing.
         if (self has :createField) {
-            mRecordField = createField("Guilt-free Pizzas", 0, FitContributor.DATA_TYPE_FLOAT,
+            mRecordField = createField("Pizza slices", 0, FitContributor.DATA_TYPE_FLOAT,
                 {:mesgType => FitContributor.MESG_TYPE_RECORD, :units => "slices"});
-            mSessionField = createField("Total Pizzas", 1, FitContributor.DATA_TYPE_FLOAT,
+            mSessionField = createField("Guilt-free slices", 1, FitContributor.DATA_TYPE_FLOAT,
                 {:mesgType => FitContributor.MESG_TYPE_SESSION, :units => "slices"});
+            mWholeField = createField("Whole pizzas", 2, FitContributor.DATA_TYPE_FLOAT,
+                {:mesgType => FitContributor.MESG_TYPE_SESSION, :units => "pizzas"});
             mRecordField.setData(0.0);
             mSessionField.setData(0.0);
+            mWholeField.setData(0.0);
         }
         mMaxIdx = maxSizeForMemory();
         mKcalPerSlice = readKcalPerSlice();
@@ -222,6 +227,7 @@ class wannapizzaView extends WatchUi.DataField {
         if (mRecordField != null) {
             mRecordField.setData(mPizzas.toFloat());
             mSessionField.setData(mPizzas.toFloat());
+            mWholeField.setData((mPizzas / SLICES_PER_PIZZA).toFloat());
         }
 
         var whole = mPizzas.toNumber();

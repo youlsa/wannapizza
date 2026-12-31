@@ -26,7 +26,7 @@ HOW IT WORKS
 
 FEATURES
 • "+1 Slice!" alert with a beep/vibration every time you earn a slice.
-• Your total guilt-free pizzas appear in the Garmin Connect activity summary, with a chart.
+• Your guilt-free slices, and how many whole pizzas they make, appear in the Garmin Connect activity summary, with a chart.
 • Fits any data screen layout – 1 to 10 fields – and stays clear of round bezels.
 • Dark mode: follows your data screen's background color.
 • Works on 178 watches and Edge bike computers.
@@ -60,7 +60,7 @@ Wanna Pizza?는 운동하면서 태운 칼로리를 죄책감 없는 피자 조�
 
 기능
 • 한 조각을 얻을 때마다 소리나 진동과 함께 "+1 Slice!" 알림.
-• 모은 피자 수를 Garmin Connect 활동 요약에 그래프와 함께 기록.
+• 모은 피자 조각 수와 피자 몇 판인지를 Garmin Connect 활동 요약에 그래프와 함께 기록.
 • 데이터 화면 칸 1~10개 어떤 배치에도 맞고, 둥근 화면 테두리에 가리지 않습니다.
 • 다크 모드: 데이터 화면 배경색을 따라갑니다.
 • 시계와 Edge 자전거 컴퓨터 178개 기종 지원.
@@ -83,7 +83,10 @@ https://github.com/youlsa/wannapizza
 ## What's New
 
 ```
-Version 1.2.4
+Version 1.2.5
+• Garmin Connect activity summary: guilt-free slices plus how many whole pizzas they make (8 slices each), with clearer chart labels.
+
+1.2.4
 • The current slice now fills in a round arc from its tip, like a pie eaten from the middle, instead of a straight cut.
 
 1.2.3
@@ -119,7 +122,10 @@ Version 1.2.4
 ```
 
 ```
-버전 1.2.4
+버전 1.2.5
+• Garmin Connect 활동 요약: 죄책감 없는 피자 조각 수에 더해 피자 몇 판인지(8조각 = 1판)도 보여주고, 그래프 이름을 더 알기 쉽게 바꿨습니다.
+
+1.2.4
 • 지금 채우는 피자 조각이 직선으로 잘리지 않고, 꼭지점에서부터 둥근 원호를 그리며 채워집니다.
 
 1.2.3

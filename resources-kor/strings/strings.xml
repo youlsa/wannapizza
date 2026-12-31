@@ -3,9 +3,11 @@
 <strings>
     <string id="AppName">Wanna Pizza?</string>
     <string id="chartTitle">죄책감 없는 피자</string>
-    <string id="pizzaLabel">피자</string>
-    <string id="totalLabel">죄책감 없는 피자</string>
+    <string id="pizzaLabel">조각</string>
+    <string id="totalLabel">죄책감 없는 피자 조각</string>
     <string id="unitLabel">조각</string>
+    <string id="wholeLabel">피자 판 수</string>
+    <string id="wholeUnit">판</string>
     <string id="kcalTitle">피자 한 조각 칼로리 (kcal)</string>
     <string id="kcalPrompt">피자 한 조각을 얻으려면 태워야 하는 칼로리. 기본값: 288</string>
     <string id="kcalError">10에서 5000 사이의 숫자를 입력하세요</string>
